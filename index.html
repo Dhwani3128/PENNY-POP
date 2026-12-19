@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="pastel-cool">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PennyBloom — Aesthetic Personal Finance &amp; Savings Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Nunito:wght@400;600;700;800&family=Orbitron:wght@600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Aesthetic Header -->
+    <header class="top-bar card-surface">
+      <div class="brand-cluster">
+        <div class="mascot-badge" id="mascotBadge" title="Your savings companion">
+          <span class="mascot-face" id="mascotFace">🫧</span>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">PennyBloom</h1>
+            <span class="theme-pill-tag" id="activeThemeTag">Pastel Cool</span>
+          </div>
+          <p class="brand-subtitle" id="mascotMoodText">Track gentle habits, trim impulse buys, bloom your savings.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="control-group">
+          <label for="currencySelect" class="sr-only">Currency</label>
+          <select id="currencySelect" class="pill-select" title="Choose currency">
+            <option value="$">$ USD</option>
+            <option value="₹">₹ INR</option>
+            <option value="€">€ EUR</option>
+            <option value="£">£ GBP</option>
+            <option value="¥">¥ JPY</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-secondary btn-sm" id="openDataModalBtn" title="Backup, Export CSV/JSON, or Load Sample Data">
+          <span>💾</span> Data
+        </button>
+
+        <button type="button" class="btn btn-primary" id="scrollToAddBtn">
+          <span>✨</span> + New Entry
+        </button>
+      </div>
+    </header>
+
+    <!-- Theme Picker Bar -->
+    <section class="theme-bar card-surface" aria-label="Theme Picker">
+      <div class="theme-bar-label">
+        <span>🎨</span>
+        <strong>Vibe / Theme:</strong>
+      </div>
+      <div class="theme-chips" id="themeChips" role="radiogroup" aria-label="Select visual theme">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- View Tabs (Mobile-friendly + clean workspace navigation) -->
+    <nav class="nav-tabs" aria-label="Workspace sections">
+      <button type="button" class="nav-tab is-active" data-tab="overview">
+        <span>🏠</span> Overview
+      </button>
+      <button type="button" class="nav-tab" data-tab="records">
+        <span>📒</span> Saved History <span class="tab-count" id="navRecordsCount">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="goals">
+        <span>🎯</span> Goals &amp; Budgets <span class="tab-count" id="navGoalsCount">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="alerts">
+        <span>🔔</span> Smart Alerts <span class="tab-count alert-count" id="navAlertsCount">0</span>
+      </button>
+    </nav>
+
+    <!-- KPI Summary Cards -->
+    <section class="kpi-grid" aria-label="Financial summary">
+      <article class="kpi-card card-surface kpi-balance">
+        <div class="kpi-head">
+          <span class="kpi-label">Net Balance (Saved)</span>
+          <span class="kpi-icon">🪙</span>
+        </div>
+        <div class="kpi-value" id="kpiBalance">$0.00</div>
+        <div class="kpi-meta" id="kpiSavingsRate">Savings rate: 0%</div>
+      </article>
+
+      <article class="kpi-card card-surface kpi-income">
+        <div class="kpi-head">
+          <span class="kpi-label">Total Income</span>
+          <span class="kpi-icon">🌱</span>
+        </div>
+        <div class="kpi-value" id="kpiIncome">$0.00</div>
+        <div class="kpi-meta" id="kpiIncomeCount">0 income entries</div>
+      </article>
+
+      <article class="kpi-card card-surface kpi-expense">
+        <div class="kpi-head">
+          <span class="kpi-label">Total Expenditure</span>
+          <span class="kpi-icon">🛍️</span>
+        </div>
+        <div class="kpi-value" id="kpiExpense">$0.00</div>
+        <div class="kpi-meta" id="kpiExpenseCount">0 expense entries</div>
+      </article>
+
+      <article class="kpi-card card-surface kpi-unnecessary">
+        <div class="kpi-head">
+          <span class="kpi-label">Unnecessary Spend</span>
+          <span class="kpi-icon">💸</span>
+        </div>
+        <div class="kpi-value" id="kpiUnnecessary">$0.00</div>
+        <div class="kpi-meta" id="kpiUnnecessaryShare">0% of expenses (Wants + Impulse)</div>
+      </article>
+    </section>
+
+    <!-- Smart Alerts Strip (always visible preview on Overview) -->
+    <section class="alerts-strip card-surface" id="alertsStrip" aria-live="polite">
+      <div class="alerts-strip-header">
+        <div class="section-title-group">
+          <span class="section-emoji">✨</span>
+          <h2>Smart Alerts &amp; Savings Nudges</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="viewAllAlertsBtn">See all alerts →</button>
+      </div>
+      <div class="alerts-preview-list" id="alertsPreviewList">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 1: OVERVIEW -->
+    <main class="tab-panel is-active" id="panel-overview">
+      <div class="overview-grid">
+        <!-- Take an Entry Form Card -->
+        <section class="card-surface entry-card" id="entryFormCard">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-emoji">✍️</span>
+              <h2 id="entryFormTitle">Take an Entry</h2>
+            </div>
+          </div>
+
+          <!-- Quick Presets -->
+          <div class="quick-presets" aria-label="Quick entry presets">
+            <span class="preset-caption">Quick fill:</span>
+            <button type="button" class="preset-chip" data-preset="coffee">☕ Boba / Coffee</button>
+            <button type="button" class="preset-chip" data-preset="takeout">🍜 Takeout</button>
+            <button type="button" class="preset-chip" data-preset="impulse">🛍️ Impulse Treat</button>
+            <button type="button" class="preset-chip" data-preset="groceries">🥬 Groceries</button>
+            <button type="button" class="preset-chip" data-preset="payday">💼 Payday</button>
+          </div>
+
+          <form id="entryForm" class="entry-form" novalidate>
+            <input type="hidden" id="entryIdInput" value="" />
+
+            <div class="type-toggle" role="group" aria-label="Transaction type">
+              <button type="button" class="type-btn is-active" data-type="expense" id="typeExpenseBtn">
+                💸 Expense
+              </button>
+              <button type="button" class="type-btn" data-type="income" id="typeIncomeBtn">
+                🌸 Income
+              </button>
+            </div>
+
+            <div class="form-row two-col">
+              <div class="form-field">
+                <label for="entryTitleInput">What was it for? *</label>
+                <input
+                  type="text"
+                  id="entryTitleInput"
+                  placeholder="e.g., Iced Matcha, Freelance Gig"
+                  maxlength="80"
+                  required
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="entryAmountInput">Amount *</label>
+                <div class="amount-input-wrap">
+                  <span class="currency-prefix" id="formCurrencyPrefix">$</span>
+                  <input
+                    type="number"
+                    id="entryAmountInput"
+                    placeholder="0.00"
+                    step="0.01"
+                    min="0.01"
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row two-col">
+              <div class="form-field">
+                <label for="entryCategorySelect">Category</label>
+                <select id="entryCategorySelect"></select>
+              </div>
+
+              <div class="form-field">
+                <label for="entryDateInput">Date</label>
+                <input type="date" id="entryDateInput" required />
+              </div>
+            </div>
+
+            <div class="form-field" id="necessityFieldGroup">
+              <label>Spending Priority (helps spot unnecessary spending)</label>
+              <div class="necessity-pills" role="radiogroup" aria-label="Spending necessity">
+                <label class="necessity-pill">
+                  <input type="radio" name="necessity" value="essential" checked />
+                  <span>🛡️ Essential</span>
+                </label>
+                <label class="necessity-pill">
+                  <input type="radio" name="necessity" value="want" />
+                  <span>🎀 Nice-to-Have</span>
+                </label>
+                <label class="necessity-pill">
+                  <input type="radio" name="necessity" value="impulse" />
+                  <span>⚡ Impulse Buy</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="entryNotesInput">Note (optional)</label>
+              <input
+                type="text"
+                id="entryNotesInput"
+                placeholder="Any reminder or reflection (e.g., Could make at home next time)"
+                maxlength="140"
+              />
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-block" id="submitEntryBtn">
+                <span>💾</span> Save Record
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Visual Insights & Charts Card -->
+        <section class="card-surface insights-card">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-emoji">📊</span>
+              <h2>Spending &amp; Savings Pulse</h2>
+            </div>
+            <div class="chart-mode-toggle" role="group" aria-label="Chart breakdown mode">
+              <button type="button" class="mini-toggle is-active" data-chart-mode="necessity">Need vs Want</button>
+              <button type="button" class="mini-toggle" data-chart-mode="category">By Category</button>
+            </div>
+          </div>
+
+          <div class="chart-layout">
+            <div class="donut-wrap" id="donutChartContainer">
+              <!-- SVG Donut rendered by JS -->
+            </div>
+            <div class="chart-legend" id="donutLegend">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="monthly-budget-meter">
+            <div class="meter-header">
+              <span>📅 This Month's Budget Usage</span>
+              <strong id="overviewBudgetText">$0 / $0</strong>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="overviewBudgetBar" style="width: 0%"></div>
+            </div>
+            <p class="meter-subtext" id="overviewBudgetSubtext">Set a monthly budget in Goals &amp; Budgets to track limits.</p>
+          </div>
+
+          <div class="trend-section">
+            <div class="meter-header">
+              <span>📈 Last 6 Months: Income vs Expense</span>
+            </div>
+            <div class="bar-chart-wrap" id="trendChartContainer">
+              <!-- SVG Bar Chart rendered by JS -->
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Recent History & Goals Snapshot on Overview -->
+      <div class="overview-bottom-grid">
+        <section class="card-surface">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-emoji">🕒</span>
+              <h2>Recent Records</h2>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="viewAllRecordsBtn">Filter &amp; see all →</button>
+          </div>
+          <div class="records-list compact" id="recentRecordsList">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <section class="card-surface">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-emoji">🌟</span>
+              <h2>Active Savings Goals</h2>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="viewAllGoalsBtn">Manage goals →</button>
+          </div>
+          <div class="goals-snapshot-list" id="overviewGoalsList">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 2: SAVED HISTORY (RECORDS + FILTER SEARCH) -->
+    <section class="tab-panel" id="panel-records" aria-label="Saved history and search">
+      <div class="card-surface">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-emoji">📒</span>
+            <h2>Saved History &amp; Filter Search</h2>
+          </div>
+          <div class="header-mini-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="resetFiltersBtn">Reset Filters</button>
+            <button type="button" class="btn btn-primary btn-sm" id="recordsAddBtn">+ Add Entry</button>
+          </div>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="filters-grid">
+          <div class="form-field search-field">
+            <label for="filterSearchInput">Search records</label>
+            <div class="search-input-wrap">
+              <span>🔍</span>
+              <input
+                type="search"
+                id="filterSearchInput"
+                placeholder="Search title, category, or notes..."
+              />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="filterTypeSelect">Type</label>
+            <select id="filterTypeSelect">
+              <option value="all">All Types</option>
+              <option value="expense">Expenses Only</option>
+              <option value="income">Income Only</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="filterCategorySelect">Category</label>
+            <select id="filterCategorySelect">
+              <option value="all">All Categories</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="filterNecessitySelect">Spending Priority</label>
+            <select id="filterNecessitySelect">
+              <option value="all">All Priorities</option>
+              <option value="essential">🛡️ Essential</option>
+              <option value="want">🎀 Nice-to-Have</option>
+              <option value="impulse">⚡ Impulse Buy</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="filterDatePresetSelect">Date Range</label>
+            <select id="filterDatePresetSelect">
+              <option value="all">All Time</option>
+              <option value="this-month">This Month</option>
+              <option value="last-30">Last 30 Days</option>
+              <option value="this-week">This Week</option>
+              <option value="custom">Custom Range</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="filterSortSelect">Sort By</label>
+            <select id="filterSortSelect">
+              <option value="date-desc">Newest First</option>
+              <option value="date-asc">Oldest First</option>
+              <option value="amount-desc">Highest Amount</option>
+              <option value="amount-asc">Lowest Amount</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="custom-date-row hidden" id="customDateRow">
+          <div class="form-field">
+            <label for="filterStartDate">From Date</label>
+            <input type="date" id="filterStartDate" />
+          </div>
+          <div class="form-field">
+            <label for="filterEndDate">To Date</label>
+            <input type="date" id="filterEndDate" />
+          </div>
+        </div>
+
+        <!-- Filtered Summary Bar -->
+        <div class="filtered-summary-bar" id="filteredSummaryBar">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Full Records List -->
+        <div class="records-list" id="fullRecordsList">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GOALS & BUDGETS -->
+    <section class="tab-panel" id="panel-goals" aria-label="Goals and budgets">
+      <div class="goals-layout">
+        <!-- Monthly Budget & Unnecessary Spend Cap -->
+        <section class="card-surface">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-emoji">🛡️</span>
+              <h2>Monthly Guardrails &amp; Limits</h2>
+            </div>
+          </div>
+          <p class="helper-text">
+            Set gentle monthly boundaries so Smart Alerts can warn you early when unnecessary spending creeps up.
+          </p>
+
+          <form id="budgetSettingsForm" class="budget-form">
+            <div class="form-row two-col">
+              <div class="form-field">
+                <label for="monthlyBudgetInput">Monthly Spending Limit</label>
+                <div class="amount-input-wrap">
+                  <span class="currency-prefix" id="budgetCurrencyPrefix">$</span>
+                  <input type="number" id="monthlyBudgetInput" min="0" step="10" placeholder="1500" />
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="unnecessaryCapInput">Max Unnecessary Share (%)</label>
+                <div class="amount-input-wrap">
+                  <span class="currency-prefix">%</span>
+                  <input type="number" id="unnecessaryCapInput" min="5" max="90" step="5" placeholder="25" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row two-col">
+              <div class="form-field">
+                <label for="targetSavingsRateInput">Target Savings Rate (%)</label>
+                <div class="amount-input-wrap">
+                  <span class="currency-prefix">%</span>
+                  <input type="number" id="targetSavingsRateInput" min="5" max="80" step="5" placeholder="20" />
+                </div>
+              </div>
+
+              <div class="form-field align-end">
+                <button type="submit" class="btn btn-primary btn-block">Save Guardrails</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="guardrail-status-cards" id="guardrailStatusCards">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- Create / Edit Savings Goal -->
+        <section class="card-surface">
+          <div class="section-header">
+            <div class="section-title-group">
+              <span class="section-emoji">🎯</span>
+              <h2 id="goalFormTitle">Set a Savings Goal</h2>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="cancelGoalEditBtn">Cancel Edit</button>
+          </div>
+
+          <form id="goalForm" class="goal-form" novalidate>
+            <input type="hidden" id="goalIdInput" value="" />
+
+            <div class="form-row two-col">
+              <div class="form-field">
+                <label for="goalNameInput">Goal Name *</label>
+                <input type="text" id="goalNameInput" placeholder="e.g., Cozy Emergency Fund" maxlength="60" required />
+              </div>
+
+              <div class="form-field">
+                <label for="goalEmojiSelect">Cute Icon</label>
+                <select id="goalEmojiSelect">
+                  <option value="✈️">✈️ Dream Trip</option>
+                  <option value="🛡️">🛡️ Emergency Fund</option>
+                  <option value="💻">💻 Tech / Setup</option>
+                  <option value="🏡">🏡 Cozy Home</option>
+                  <option value="🎓">🎓 Education</option>
+                  <option value="🎁">🎁 Special Gift</option>
+                  <option value="🛍️">🛍️ Wishlist Treat</option>
+                  <option value="🌸">🌸 Self-Care</option>
+                  <option value="🚗">🚗 Wheels</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row three-col">
+              <div class="form-field">
+                <label for="goalTargetInput">Target Amount *</label>
+                <input type="number" id="goalTargetInput" min="1" step="0.01" placeholder="1000" required />
+              </div>
+
+              <div class="form-field">
+                <label for="goalSavedInput">Saved So Far</label>
+                <input type="number" id="goalSavedInput" min="0" step="0.01" placeholder="0" />
+              </div>
+
+              <div class="form-field">
+                <label for="goalDeadlineInput">Target Date</label>
+                <input type="date" id="goalDeadlineInput" />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="submitGoalBtn">
+              <span>🌟</span> Create Goal
+            </button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Goals List -->
+      <section class="card-surface goals-list-section">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-emoji">🏆</span>
+            <h2>Your Savings Goals</h2>
+          </div>
+        </div>
+        <div class="goals-grid" id="fullGoalsList">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+    </section>
+
+    <!-- TAB 4: SMART ALERTS CENTER -->
+    <section class="tab-panel" id="panel-alerts" aria-label="Smart alerts center">
+      <div class="card-surface">
+        <div class="section-header">
+          <div class="section-title-group">
+            <span class="section-emoji">🔔</span>
+            <h2>Smart Alerts &amp; Habit Coach</h2>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="restoreDismissedAlertsBtn">
+            Restore Dismissed Alerts
+          </button>
+        </div>
+        <p class="helper-text">
+          Real-time alerts generated from your income, unnecessary/impulse purchases, monthly caps, category spikes, and savings goal timelines.
+        </p>
+
+        <div class="alerts-full-list" id="fullAlertsList">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Edit Transaction Modal -->
+  <div class="modal-backdrop hidden" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card card-surface">
+      <div class="modal-header">
+        <h3 id="editModalTitle">✏️ Edit Record</h3>
+        <button type="button" class="icon-btn" id="closeEditModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <form id="editEntryForm" class="entry-form" novalidate>
+        <input type="hidden" id="editIdInput" />
+
+        <div class="type-toggle">
+          <button type="button" class="type-btn" data-edit-type="expense" id="editTypeExpenseBtn">💸 Expense</button>
+          <button type="button" class="type-btn" data-edit-type="income" id="editTypeIncomeBtn">🌸 Income</button>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="form-field">
+            <label for="editTitleInput">Title *</label>
+            <input type="text" id="editTitleInput" maxlength="80" required />
+          </div>
+          <div class="form-field">
+            <label for="editAmountInput">Amount *</label>
+            <input type="number" id="editAmountInput" step="0.01" min="0.01" required />
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="form-field">
+            <label for="editCategorySelect">Category</label>
+            <select id="editCategorySelect"></select>
+          </div>
+          <div class="form-field">
+            <label for="editDateInput">Date</label>
+            <input type="date" id="editDateInput" required />
+          </div>
+        </div>
+
+        <div class="form-field" id="editNecessityGroup">
+          <label>Spending Priority</label>
+          <div class="necessity-pills">
+            <label class="necessity-pill">
+              <input type="radio" name="editNecessity" value="essential" />
+              <span>🛡️ Essential</span>
+            </label>
+            <label class="necessity-pill">
+              <input type="radio" name="editNecessity" value="want" />
+              <span>🎀 Nice-to-Have</span>
+            </label>
+            <label class="necessity-pill">
+              <input type="radio" name="editNecessity" value="impulse" />
+              <span>⚡ Impulse Buy</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="editNotesInput">Note</label>
+          <input type="text" id="editNotesInput" maxlength="140" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelEditModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Funds to Goal Modal -->
+  <div class="modal-backdrop hidden" id="goalTopUpModal" role="dialog" aria-modal="true" aria-labelledby="goalTopUpTitle">
+    <div class="modal-card card-surface modal-sm">
+      <div class="modal-header">
+        <h3 id="goalTopUpTitle">🪙 Boost Savings Goal</h3>
+        <button type="button" class="icon-btn" id="closeTopUpModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <form id="goalTopUpForm" class="entry-form">
+        <input type="hidden" id="topUpGoalIdInput" />
+        <p class="helper-text" id="topUpGoalLabel">Adding savings to your goal</p>
+        <div class="form-field">
+          <label for="topUpAmountInput">Amount to add</label>
+          <input type="number" id="topUpAmountInput" min="0.01" step="0.01" placeholder="25.00" required />
+        </div>
+        <div class="quick-presets">
+          <button type="button" class="preset-chip topup-quick" data-amount="10">+10</button>
+          <button type="button" class="preset-chip topup-quick" data-amount="25">+25</button>
+          <button type="button" class="preset-chip topup-quick" data-amount="50">+50</button>
+          <button type="button" class="preset-chip topup-quick" data-amount="100">+100</button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelTopUpModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add to Goal ✨</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Data & Backup Modal -->
+  <div class="modal-backdrop hidden" id="dataModal" role="dialog" aria-modal="true" aria-labelledby="dataModalTitle">
+    <div class="modal-card card-surface modal-sm">
+      <div class="modal-header">
+        <h3 id="dataModalTitle">💾 Data, Backup &amp; Starter Pack</h3>
+        <button type="button" class="icon-btn" id="closeDataModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="data-actions-stack">
+        <p class="helper-text">
+          All records, goals, and themes are saved automatically in your browser's local storage.
+        </p>
+        <button type="button" class="btn btn-secondary btn-block" id="exportCsvBtn">
+          📄 Export Records as CSV
+        </button>
+        <button type="button" class="btn btn-secondary btn-block" id="exportJsonBtn">
+          📦 Download Full Backup (JSON)
+        </button>
+        <label class="btn btn-secondary btn-block file-upload-btn">
+          📥 Import Backup (JSON)
+          <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
+        </label>
+        <hr class="soft-divider" />
+        <button type="button" class="btn btn-secondary btn-block" id="loadSampleDataBtn">
+          🌸 Load Cute Sample Data
+        </button>
+        <button type="button" class="btn btn-danger btn-block" id="clearAllDataBtn">
+          🗑️ Clear All Records &amp; Goals
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack (Alerts & Undo Delete) -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/alerts.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
